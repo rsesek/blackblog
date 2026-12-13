@@ -27,8 +27,8 @@ import (
 	"github.com/russross/blackfriday/v2"
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/extension"
-	"github.com/yuin/goldmark/renderer"
 	"github.com/yuin/goldmark/parser"
+	"github.com/yuin/goldmark/renderer"
 	"github.com/yuin/goldmark/renderer/html"
 )
 
@@ -49,6 +49,8 @@ type Blog struct {
 
 	// Path to the configuration file (including "blackblog.json").
 	configPath string
+
+	wikilinkResolver *wikilinkResolver
 }
 
 const configVersion = 2
@@ -97,6 +99,9 @@ type GoldmarkConfig struct {
 		Typographer struct {
 			Disable bool
 		}
+
+		// The Wiki Links extension.
+		WikiLinks bool
 	}
 
 	Parse struct {
@@ -200,6 +205,9 @@ func (b *Blog) parseOptions() error {
 		}
 		if gc.Extension.Table {
 			exts = append(exts, extension.NewTable())
+		}
+		if gc.Extension.WikiLinks {
+			exts = append(exts, NewWikilinkExtender(b))
 		}
 
 		// Parse options.

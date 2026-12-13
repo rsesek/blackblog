@@ -158,6 +158,8 @@ func (b *blogServer) buildPosts() (err error) {
 	b.mu.RUnlock()
 
 	if rebuild {
+		b.blog.wikilinkResolver.Reset()
+
 		b.mu.Lock()
 		defer b.mu.Unlock()
 

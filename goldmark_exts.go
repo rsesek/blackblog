@@ -16,7 +16,14 @@ import (
 var (
 	kindNewline = ast.NewNodeKind("newline")
 	gmExts      = &goldmarkExts{}
+
+	// Internal context key used by the AST transformer to attach
+	// the Post to a Document.
+	postContextKey = parser.NewContextKey()
 )
+
+// Metadata name on an `ast.Document` to retrieve the `*Post` object.
+const PostMetaName = "blackblog:post"
 
 func goldmarkParsers() parser.Option {
 	return parser.WithASTTransformers(
@@ -36,6 +43,16 @@ func goldmarkRenderers() renderer.Option {
 	)
 }
 
+// WithPostContext attaches the `Post` to the `ast.Document` under the meta name `PostMetaName`.
+func WithPostContext(p *Post) parser.ParseOption {
+	return func(c *parser.ParseConfig) {
+		if c.Context == nil {
+			c.Context = parser.NewContext()
+		}
+		c.Context.Set(postContextKey, p)
+	}
+}
+
 // goldmarkExts inserts a newline in the HTML output between block elements.
 // This ensures the HTML output is almost identical to that of Blackfriday.
 type goldmarkExts struct{}
@@ -43,6 +60,8 @@ type goldmarkExts struct{}
 // parser.ASTTransformers:
 
 func (*goldmarkExts) Transform(doc *ast.Document, reader text.Reader, pc parser.Context) {
+	doc.AddMeta(PostMetaName, pc.Get(postContextKey))
+
 	ast.Walk(doc, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
 		if n.Type() == ast.TypeInline {
 			return ast.WalkSkipChildren, nil

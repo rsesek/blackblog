@@ -273,6 +273,14 @@ func (p *Post) CreatePermalink(b *Blog) string {
 	return base + component
 }
 
+// CreateRelativePath builds a relative URL path fragment from the current
+// Post up to the root of the blog.
+func (p *Post) CreateRelativePath() string {
+	url := p.CreateURL()
+	n := strings.Count(url, "/")
+	return strings.Repeat("../", n)
+}
+
 func (p *Post) GetDate() *time.Time {
 	if p.Date == "" {
 		return nil

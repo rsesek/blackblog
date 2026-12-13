@@ -67,7 +67,7 @@ func renderPostMarkdown(blog *Blog, post *Post) (string, error) {
 
 	if blog.config.ConfigVersion == configVersion {
 		var buf strings.Builder
-		err = blog.md.Convert(data, &buf)
+		err = blog.md.Convert(data, &buf, WithPostContext(post))
 		return buf.String(), err
 	}
 
